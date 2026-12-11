@@ -1,4 +1,4 @@
-"""Доменные тесты book_room. Допишите тесты по TODO ниже."""
+"""Доменные тесты book_room."""
 
 from datetime import datetime
 
@@ -26,12 +26,11 @@ def test_book_room_success(fake_rooms, fake_bookings):
 
 
 def test_book_room_unknown_room(fake_rooms, fake_bookings):
-    before = list(fake_bookings.list_for_room(999))
-
+    before = list(fake_bookings.added)
     with pytest.raises(LookupError):
         book_room(999, "Анна", at(10), at(11), fake_rooms, fake_bookings)
 
-    assert fake_bookings.list_for_room(999) == before
+    assert fake_bookings.added == before
 
 
 @pytest.mark.parametrize(
@@ -42,12 +41,12 @@ def test_book_room_unknown_room(fake_rooms, fake_bookings):
     ],
 )
 def test_book_room_start_not_before_end(fake_rooms, fake_bookings, start, end):
-    before = list(fake_bookings.list_for_room(1))
+    before = list(fake_bookings.added)
 
     with pytest.raises(ValueError):
         book_room(1, "Анна", start, end, fake_rooms, fake_bookings)
 
-    assert fake_bookings.list_for_room(1) == before
+    assert fake_bookings.added == before
 
 
 @pytest.mark.parametrize(
@@ -71,13 +70,12 @@ def test_book_room_overlap_boundaries(fake_rooms, fake_bookings, start, end, ove
     fake_bookings.add(
         Booking(room_id=1, organizer="Борис", start_time=at(10), end_time=at(11))
     )
-    before = list(fake_bookings.list_for_room(1))
+    before = list(fake_bookings.added)
 
     if overlaps:
         with pytest.raises(ValueError):
             book_room(1, "Анна", start, end, fake_rooms, fake_bookings)
-        assert fake_bookings.list_for_room(1) == before
+        assert fake_bookings.added == before
     else:
         booking = book_room(1, "Анна", start, end, fake_rooms, fake_bookings)
-        assert fake_bookings.list_for_room(1) == before + [booking]
-        
+        assert fake_bookings.added == before + [booking]

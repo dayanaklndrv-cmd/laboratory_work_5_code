@@ -1,4 +1,4 @@
-"""Интеграционный тест book_room на реальной базе. Допишите тест по TODO ниже."""
+"""Интеграционный тест book_room на реальной базе PostgreSQL."""
 
 from datetime import datetime
 
@@ -36,4 +36,3 @@ def test_book_room_saves_booking_in_database(db_session):
     assert saved[0].room_id == room.id
     assert saved[0].start_time == start
     assert saved[0].end_time == end
-    
